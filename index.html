@@ -1,0 +1,53 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>製片中心 · Frame Dispatch</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f1e9;color:#1c3933;margin:0;font:16px/1.7 system-ui,sans-serif}header{background:#163c34;color:#fff;padding:30px 6%}small{letter-spacing:.18em;color:#dfc58e}h1,h2,h3{font-family:serif;margin:4px 0 12px}main{display:grid;grid-template-columns:1fr 1.1fr;gap:32px;width:min(1180px,92%);margin:32px auto}section{min-width:0;background:#fffefa;border:1px solid #deddd1;padding:26px;border-radius:10px}input:not([type=checkbox]),textarea,select{width:100%;padding:10px;border:1px solid #cbcfc7;border-radius:6px;background:#faf9f5;margin:6px 0 14px;font:inherit;color:inherit}textarea{min-height:190px;resize:vertical}button{border:0;border-radius:5px;padding:10px 18px;background:#1d5145;color:white;cursor:pointer;font:inherit}button:disabled{opacity:.45;cursor:default}label{display:inline-block;margin-right:12px}summary{cursor:pointer;font-weight:bold}details{border-top:1px solid #ddd;padding:12px 0}p{white-space:pre-wrap;overflow-wrap:anywhere}#why{color:#866332;font-size:14px}.note{color:#586b61;font-size:14px}#demo{float:right;padding:4px 12px;background:#f2ead8;color:#624b24}a{color:inherit} @media(max-width:800px){main{grid-template-columns:1fr}section{padding:18px}}
+</style>
+<header><small>FRAME DISPATCH　/　PRODUCTION DESK　01</small><h1>製片中心</h1>先看委託要交付什麼，再決定由誰主責。</header>
+<main><section><button id="demo">試填範例</button><h2>01　劇本與委託</h2>
+<label for="goal">主要驗收目的</label><input id="goal" placeholder="例如，讓觀眾看懂兩種摺法的差別">
+<label for="draft">劇本或大綱</label><textarea id="draft" placeholder="貼上文字，右側會列出判斷依據。"></textarea>
+<label for="kind">主責片型</label><select id="kind"><option value="">依委託與劇本判斷</option></select>
+<details><summary>借用其他部門的方法</summary><div id="borrow"></div></details>
+<details><summary>本案不需要的組別</summary><div id="skip"></div></details>
+<p class="note">離線運作，重新整理會清空。下載製作單可保留原文及工作分配。<br><a href="README.md">使用指南</a></p></section>
+<section><h2>02　製作分工</h2><h3 id="result" aria-live="polite"></h3><p id="why"></p><button id="save">下載製作單 .md</button><p class="note">分數表示命中線索的權重。展開各組查看交付欄位和驗收方式。</p><div id="jobs"></div></section></main>
+<script src="factory.js"></script><script>
+const el=id=>document.getElementById(id)
+function box(parent,name){
+ const l=document.createElement('label'),c=document.createElement('input')
+ c.type='checkbox';c.value=name;l.append(c,name);el(parent).append(l)
+}
+for(const [name] of Studio.routes){el('kind').add(new Option(name,name));box('borrow',name)}
+for(const name of ['角色組','道具組','配音組'])box('skip',name)
+const selected=id=>Array.from(el(id).querySelectorAll(':checked'),c=>c.value)
+let project
+function update(){
+ const script=el('draft').value,brief=el('goal').value,type=el('kind').value
+ const {ranks}=Studio.classify(script,brief)
+ el('why').textContent=ranks.map(r=>r.name+' '+r.score+' 分　'+r.why).join('\n')
+ el('jobs').replaceChildren();el('save').disabled=true
+ try{
+ project=Studio.plan({script,brief,type,borrow:selected('borrow'),skip:selected('skip')})
+ el('result').textContent=(type?'指定':'建議')+'由 '+project.name+' 部門主責'
+ project.jobs.forEach((job,i)=>{
+ const d=document.createElement('details'),title=document.createElement('summary'),p=document.createElement('p')
+ title.textContent=String(i+1).padStart(2,'0')+'　'+project.cards[i][0];p.textContent=job.slice(job.indexOf('\n')).trim()
+ d.open=i===1;d.append(title,p);el('jobs').append(d)
+ })
+ el('save').disabled=false
+ }catch(e){el('result').textContent=e.message}
+}
+document.addEventListener('input',update)
+el('demo').onclick=()=>{
+ if(el('draft').value||el('goal').value){if(!confirm('以範例替換目前內容與選項？'))return}
+ el('goal').value='介紹片，展示兩種紙飛機的摺法'
+ el('draft').value='桌上放著兩張方紙。先對摺第一張，再沿中線收起兩角。第二張改用窄翼，並排比較翼展。'
+ el('kind').value='';document.querySelectorAll(':checked').forEach(c=>c.checked=false);update()
+}
+el('save').onclick=()=>{
+ const url=URL.createObjectURL(new Blob([project.full],{type:'text/markdown;charset=utf-8'}))
+ const a=document.createElement('a');a.href=url;a.download=project.name+'-製作單.md';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
+}
+update()
+</script></html>

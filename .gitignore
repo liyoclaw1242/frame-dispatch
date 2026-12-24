@@ -1,0 +1,11 @@
+*
+!/.gitignore
+!/README.md
+!/index.html
+!/factory.js
+!/factory.test.cjs
+!/dispatch.cjs
+!/提示詞檢查.cjs
+!/時間線.cjs
+!/素材核算.cjs
+!/軌道.cjs
