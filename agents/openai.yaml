@@ -1,0 +1,4 @@
+interface:
+  display_name: "Frame Dispatch 製片中心"
+  short_description: "把影片委託拆成片型分工與分鏡工作單，逐鏡核對提示詞、時間線和交付證據"
+  default_prompt: "請用 $frame-dispatch 將這份影片大綱拆成工作單，列出主責、協作和待補素材。"

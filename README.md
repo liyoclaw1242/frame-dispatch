@@ -2,7 +2,15 @@
 
 離線規劃影片製作。輸入大綱與委託目的，選擇主責片型和協作部門，產生分工、交付欄位及驗收表。支援介紹片、短劇、廣告、MV 等十種片型。
 
-## 試用
+## 作為 Skill 使用
+
+儲存庫根目錄就是一個 Skill。下載後將含有 [SKILL.md](SKILL.md) 的資料夾命名為 `frame-dispatch`，連同工具一起放入所用助手的技能目錄。Codex 可放在 `~/.codex/skills/frame-dispatch/`，Claude Code 可放在 `~/.claude/skills/frame-dispatch/`。已有同名資料夾時先比對版本。
+
+在新工作階段試用以下指令。Claude Code 將開頭換成 `/frame-dispatch`。
+
+> $frame-dispatch 請將「兩位學生用不同摺法做紙飛機，比較飛行距離」拆成 30 秒介紹片的分鏡工作單，標出待實測的數據。
+
+## 網頁試用
 
 下載後解壓，直接用瀏覽器開啟 index.html，按範例按鈕試用。頁面重新整理後輸入會清空。下載的製作單包含輸入原文，請在儲存庫外保管。
 
