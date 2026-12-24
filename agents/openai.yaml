@@ -1,4 +1,4 @@
 interface:
   display_name: "Frame Dispatch 製片中心"
-  short_description: "把影片委託拆成片型分工與分鏡工作單，逐鏡核對提示詞、時間線和交付證據"
-  default_prompt: "請用 $frame-dispatch 將這份影片大綱拆成工作單，列出主責、協作和待補素材。"
+  short_description: "由製片總監協調多代理並行規劃、視覺設計、整合交付與獨立複驗"
+  default_prompt: "請用 $frame-dispatch 啟動標準模式，請建立子代理並行派工並獨立驗收，由製片總監彙報。"

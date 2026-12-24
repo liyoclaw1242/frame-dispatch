@@ -12,3 +12,7 @@
 !/SKILL.md
 !/agents/
 !/agents/openai.yaml
+
+!/team.cjs
+!/team.test.cjs
+!/AGENTS.md

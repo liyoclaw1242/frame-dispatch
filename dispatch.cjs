@@ -79,14 +79,16 @@ function check(dir){
  return '驗收登記完整，內容與權利仍需人工核實'
 }
 function main(){
- const {positionals:[file],values:v}=parseArgs({allowPositionals:true,options:Object.fromEntries(['brief','type','borrow','skip','out','check'].map(k=>[k,{type:'string'}]))})
+ const {positionals:[file],values:v}=parseArgs({allowPositionals:true,options:Object.fromEntries(['brief','type','borrow','skip','out','check','mode'].map(k=>[k,{type:'string'}]))})
  if(v.check)return console.log(check(v.check))
  if(!file)throw Error('node dispatch.cjs 劇本.md --brief "委託目的" [--out 新資料夾]')
  const list=s=>s?s.split(/[,、]/).map(x=>x.trim()):[]
  const script=read(file),p=plan({script,brief:v.brief,type:v.type,borrow:list(v.borrow),skip:list(v.skip)})
- if(!v.out)return console.log(p.full)
+ const team=require('./team.cjs').build(v.mode,p.name,list(v.skip))
+ if(!v.out)return console.log(p.full,'\n派工模式',team.mode)
  fs.mkdirSync(v.out)
  const write=(f,s)=>fs.writeFileSync(path.join(v.out,f),s,{flag:'wx'})
+ write('派工.json',JSON.stringify(team,null,2))
  const relocate=raw=>raw.replace(/\]\(([^)\n]+)\)/g,(whole,link)=>{
    if(/^(?:[a-z]+:|#|\/)/i.test(link))return whole
    const target=path.resolve(path.dirname(file),link)
@@ -100,7 +102,7 @@ function main(){
  write(stem+'.md',p.header+'\n\n'+p.jobs[i]+'\n\n參照同目錄「製作單.md」的劇本與部門專表。')
  write(stem+'.csv','\ufeff'+cols+'\r\n')
  })
- console.log(p.name,p.cards.length+' 份工作單',v.out)
+ console.log(p.name,p.cards.length+' 份工作單',v.out,team.mode,'待派工')
 }
 if(require.main===module)try{main()}catch(e){console.error(e.message);process.exitCode=1}
 module.exports={check,checkRefs}
